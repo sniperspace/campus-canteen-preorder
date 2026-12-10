@@ -1,10 +1,12 @@
-# Render Blueprint — deploy this repo as a free Docker web service.
+# Render Blueprint - deploys this repo as a free Docker web service.
 # Docs: https://render.com/docs/blueprint-spec
 services:
   - type: web
     name: campus-bites
     runtime: docker
     plan: free
+    region: singapore          # closest free region to India; change if you are elsewhere
+    branch: main
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/menu
     autoDeploy: true
