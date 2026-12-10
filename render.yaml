@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: campus-bites
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod

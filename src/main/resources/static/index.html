@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Bites — Pre-Order</title>
+<style>
+  :root{
+    --bg:#f6f5f1; --card:#ffffff; --ink:#1c2321; --muted:#6b7280;
+    --line:#e6e3da; --brand:#0f6f5c; --brand-soft:#e6f2ee;
+    --amber:#b45309; --amber-soft:#fdf3e3; --danger:#b42318; --ok:#0f6f5c;
+    --radius:14px; --shadow:0 1px 2px rgba(28,35,33,.06),0 8px 24px rgba(28,35,33,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
+  h1,h2,h3{margin:0;line-height:1.25;letter-spacing:-.01em}
+  header{position:sticky;top:0;z-index:20;background:rgba(246,245,241,.9);
+         backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .topbar{display:flex;align-items:center;gap:16px;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:650;font-size:17px}
+  .dot{width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;
+       display:grid;place-items:center;font-size:13px;font-weight:700}
+  nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  nav button{background:none;border:0;padding:8px 12px;border-radius:9px;color:var(--muted);
+             font:inherit;font-weight:500;cursor:pointer}
+  nav button:hover{background:#ece9e1;color:var(--ink)}
+  nav button.active{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  .who{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+  main{padding:28px 0 64px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+        box-shadow:var(--shadow);padding:20px}
+  .grid{display:grid;gap:16px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .spread{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  button.btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:10px 16px;
+             font:inherit;font-weight:600;cursor:pointer}
+  button.btn:hover{filter:brightness(1.06)}
+  button.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  button.btn.warn{background:var(--amber)}
+  button.btn:disabled{opacity:.5;cursor:not-allowed}
+  input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);
+       border-radius:10px;padding:10px 12px;width:100%}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+  label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px}
+  .field{margin-bottom:14px}
+  .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;
+        font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff}
+  .pill.veg{color:#0f6f5c;border-color:#bfe0d6;background:var(--brand-soft)}
+  .pill.nonveg{color:#9a3412;border-color:#f3d3bd;background:#fdf0e7}
+  .pill.PLACED{background:#eef2ff;color:#3730a3;border-color:#dbe3ff}
+  .pill.PREPARING{background:var(--amber-soft);color:var(--amber);border-color:#f0dcbb}
+  .pill.READY{background:var(--brand-soft);color:var(--brand);border-color:#bfe0d6}
+  .pill.COMPLETED{background:#f1f0ec;color:#4b5563}
+  .pill.CANCELLED{background:#fdeceb;color:var(--danger);border-color:#f6cdc9}
+  .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .item{display:flex;flex-direction:column;gap:8px}
+  .item h3{font-size:15px}
+  .price{font-weight:700}
+  .cart-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .cart-line:last-child{border-bottom:0}
+  .qty{display:flex;align-items:center;gap:6px}
+  .qty button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);
+     border-bottom:1px solid var(--line);padding:8px 6px}
+  td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;letter-spacing:.06em}
+  .banner{border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px;display:none}
+  .banner.err{display:block;background:#fdeceb;color:var(--danger);border:1px solid #f6cdc9}
+  .banner.ok{display:block;background:var(--brand-soft);color:var(--brand);border:1px solid #bfe0d6}
+  .auth{max-width:420px;margin:40px auto}
+  .tabs{display:flex;gap:6px;background:#ece9e1;padding:4px;border-radius:11px;width:max-content;margin-bottom:18px}
+  .tabs button{border:0;background:none;padding:8px 16px;border-radius:8px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+  .tabs button.active{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  .empty{text-align:center;color:var(--muted);padding:32px 12px}
+  .metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .metric .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .metric .v{font-size:24px;font-weight:700;margin-top:4px}
+  .bar{height:8px;border-radius:99px;background:#ece9e1;overflow:hidden}
+  .bar > i{display:block;height:100%;background:var(--brand)}
+  .hidden{display:none !important}
+  footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:18px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <div class="logo"><span class="dot">CB</span> Campus Bites</div>
+    <nav id="nav"></nav>
+    <div class="who" id="who"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="banner" id="banner"></div>
+
+  <!-- ========== AUTH ========== -->
+  <section id="view-auth" class="auth">
+    <div class="card">
+      <h1 style="font-size:22px;margin-bottom:4px">Skip the queue</h1>
+      <p class="muted small" style="margin-top:0">Pre-order from the canteen and collect it at your pickup slot.</p>
+      <div class="tabs">
+        <button data-auth="login" class="active">Log in</button>
+        <button data-auth="register">Sign up</button>
+      </div>
+      <form id="form-login" onsubmit="return App.login(event)">
+        <div class="field"><label>College email</label><input name="email" type="email" value="student@campus.edu" required></div>
+        <div class="field"><label>Password</label><input name="password" type="password" value="student123" required></div>
+        <button class="btn" style="width:100%">Log in</button>
+      </form>
+      <form id="form-register" class="hidden" onsubmit="return App.register(event)">
+        <div class="field"><label>Full name</label><input name="name" required maxlength="80"></div>
+        <div class="field"><label>College email</label><input name="email" type="email" required></div>
+        <div class="field"><label>Password (min 6)</label><input name="password" type="password" minlength="6" required></div>
+        <button class="btn" style="width:100%">Create account</button>
+      </form>
+      <div class="small muted" style="margin-top:16px;line-height:1.7">
+        <strong>Demo logins</strong><br>
+        student@campus.edu / student123<br>
+        kitchen@campus.edu / kitchen123<br>
+        admin@campus.edu / admin123
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== STUDENT MENU ========== -->
+  <section id="view-menu" class="hidden">
+    <div class="spread" style="margin-bottom:18px">
+      <div>
+        <h1 style="font-size:22px">Today's menu</h1>
+        <p class="muted small" style="margin:2px 0 0" id="menu-sub">Pick your items, choose a pickup slot, pay from your wallet.</p>
+      </div>
+      <div class="row">
+        <span class="pill" id="wallet-pill">Wallet: —</span>
+        <button class="btn ghost" onclick="App.topUp()">Top up</button>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:2fr 1fr">
+      <div>
+        <div class="row" style="margin-bottom:14px">
+          <select id="f-category" onchange="App.renderMenu()" style="max-width:200px"></select>
+          <label class="row small" style="margin:0;gap:6px;font-weight:500;color:var(--ink)">
+            <input type="checkbox" id="f-veg" onchange="App.renderMenu()" style="width:auto"> Veg only
+          </label>
+        </div>
+        <div class="menu-grid" id="menu-list"></div>
+      </div>
+
+      <aside class="card" style="align-self:start;position:sticky;top:84px">
+        <div class="spread" style="margin-bottom:8px">
+          <h2 style="font-size:16px">Your cart</h2>
+          <button class="btn ghost small" onclick="App.clearCart()" style="padding:6px 10px">Clear</button>
+        </div>
+        <div id="cart-lines"><div class="empty small">Cart is empty</div></div>
+        <div class="spread" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+          <span class="muted small">Total</span>
+          <strong id="cart-total">₹0.00</strong>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label>Pickup slot</label>
+          <select id="slot-select"></select>
+        </div>
+        <div class="field">
+          <label>Payment</label>
+          <select id="pay-method">
+            <option value="WALLET">Campus wallet</option>
+            <option value="CASH">Cash at counter</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Notes for the kitchen (optional)</label>
+          <input id="order-notes" maxlength="200" placeholder="e.g. less spicy">
+        </div>
+        <button class="btn" style="width:100%" onclick="App.placeOrder()">Place order</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ========== STUDENT ORDERS ========== -->
+  <section id="view-orders" class="hidden">
+    <h1 style="font-size:22px;margin-bottom:4px">My orders</h1>
+    <p class="muted small" style="margin-top:0">Show the pickup code at the counter.</p>
+    <div id="orders-list" class="grid" style="margin-top:16px"></div>
+  </section>
+
+  <!-- ========== KITCHEN ========== -->
+  <section id="view-kitchen" class="hidden">
+    <div class="spread" style="margin-bottom:16px">
+      <div>
+        <h1 style="font-size:22px">Kitchen queue</h1>
+        <p class="muted small" style="margin:2px 0 0">Oldest order first. Move each order through its status.</p>
+      </div>
+      <button class="btn ghost" onclick="App.loadKitchen()">Refresh</button>
+    </div>
+    <div id="kitchen-list" class="grid"></div>
+  </section>
+
+  <!-- ========== ADMIN ========== -->
+  <section id="view-admin" class="hidden">
+    <h1 style="font-size:22px;margin-bottom:16px">Canteen dashboard</h1>
+    <div class="grid" id="admin-metrics" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
+    <div class="grid" style="grid-template-columns:1.4fr 1fr;margin-top:16px">
+      <div class="card">
+        <h2 style="font-size:16px;margin-bottom:12px">Menu &amp; stock</h2>
+        <table>
+          <thead><tr><th>Item</th><th>Price</th><th>Stock</th><th>Live</th></tr></thead>
+          <tbody id="admin-menu"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2 style="font-size:16px;margin-bottom:12px">Slot load</h2>
+        <div id="admin-slots" class="grid" style="gap:10px"></div>
+        <h2 style="font-size:16px;margin:18px 0 10px">Top items today</h2>
+        <div id="admin-top" class="grid small" style="gap:6px"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Campus Bites — Online Canteen Pre-Ordering System · Spring Boot · H2 · Java</div></footer>
+
+<script>
+const API = '/api';
+const App = {
+  token: localStorage.getItem('cb_token') || null,
+  user: null,
+  cart: new Map(),
+  slots: [],
+  menu: [],
+
+  // ---------- helpers ----------
+  el(id){ return document.getElementById(id); },
+  money(n){ return '₹' + Number(n).toFixed(2); },
+  async api(path, opts = {}) {
+    const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+    if (this.token) headers['Authorization'] = 'Bearer ' + this.token;
+    const res = await fetch(API + path, { ...opts, headers });
+    let body = null;
+    try { body = await res.json(); } catch { /* empty body */ }
+    if (!res.ok) throw new Error((body && body.message) || ('HTTP ' + res.status));
+    return body;
+  },
+  toast(msg, type = 'ok') {
+    const b = this.el('banner');
+    b.textContent = msg;
+    b.className = 'banner ' + type;
+    clearTimeout(this._t);
+    this._t = setTimeout(() => { b.className = 'banner'; }, 5000);
+  },
+
+  // ---------- auth ----------
+  async login(e) {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      const r = await this.api('/auth/login', { method:'POST',
+        body: JSON.stringify({ email: f.email.value, password: f.password.value }) });
+      this.setSession(r);
+    } catch (err) { this.toast(err.message, 'err'); }
+    return false;
+  },
+  async register(e) {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      const r = await this.api('/auth/register', { method:'POST',
+        body: JSON.stringify({ name: f.name.value, email: f.email.value, password: f.password.value }) });
+      this.setSession(r);
+      this.toast('Account created. Welcome!');
+    } catch (err) { this.toast(err.message, 'err'); }
+    return false;
+  },
+  setSession(r) {
+    this.token = r.token;
+    this.user = r.user;
+    localStorage.setItem('cb_token', this.token);
+    this.route('menu');
+  },
+  logout() {
+    this.token = null; this.user = null; localStorage.removeItem('cb_token');
+    this.cart.clear();
+    this.renderNav(); this.show('auth');
+  },
+
+  // ---------- navigation ----------
+  show(view) {
+    ['auth','menu','orders','kitchen','admin'].forEach(v => {
+      this.el('view-' + v).classList.toggle('hidden', v !== view);
+    });
+    this.current = view;
+    this.renderNav();
+  },
+  async route(view) {
+    if (view !== 'auth' && !this.user) return this.show('auth');
+    this.show(view);
+    if (view === 'menu') { await this.loadMenu(); await this.loadSlots(); await this.loadWallet(); }
+    if (view === 'orders') await this.loadOrders();
+    if (view === 'kitchen') await this.loadKitchen();
+    if (view === 'admin') await this.loadAdmin();
+  },
+  renderNav() {
+    const nav = this.el('nav'), who = this.el('who');
+    if (!this.user) { nav.innerHTML = ''; who.innerHTML = ''; return; }
+    const tabs = [['menu','Menu'], ['orders','My orders']];
+    if (this.user.role !== 'STUDENT') tabs.push(['kitchen','Kitchen']);
+    if (this.user.role === 'ADMIN') tabs.push(['admin','Dashboard']);
+    nav.innerHTML = tabs.map(([v, label]) =>
+      `<button data-go="${v}" class="${this.current === v ? 'active' : ''}">${label}</button>`).join('') +
+      `<button data-go="logout">Log out</button>`;
+    nav.querySelectorAll('button').forEach(b => b.onclick = () =>
+      b.dataset.go === 'logout' ? this.logout() : this.route(b.dataset.go));
+    who.innerHTML = `<span class="pill">${this.user.name.split(' ')[0]} · ${this.user.role}</span>`;
+  },
+
+  // ---------- menu ----------
+  async loadMenu() {
+    this.menu = await this.api('/menu');
+    const cats = await this.api('/categories');
+    const sel = this.el('f-category');
+    const keep = sel.value;
+    sel.innerHTML = '<option value="">All categories</option>' +
+      cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    sel.value = keep;
+    this.renderMenu();
+  },
+  renderMenu() {
+    const cat = this.el('f-category').value;
+    const veg = this.el('f-veg').checked;
+    const list = this.menu.filter(m => (!cat || String(m.categoryId) === cat) && (!veg || m.veg));
+    this.el('menu-list').innerHTML = list.map(m => `
+      <div class="card item">
+        <div class="spread">
+          <span class="pill ${m.veg ? 'veg' : 'nonveg'}">${m.veg ? 'Veg' : 'Non-veg'}</span>
+          ${m.available && m.stockCount > 0
+            ? '<span class="small muted">' + m.stockCount + ' left</span>'
+            : '<span class="pill CANCELLED">Unavailable</span>'}
+        </div>
+        <h3>${m.name}</h3>
+        <div class="small muted">${m.description || ''}</div>
+        <div class="spread" style="margin-top:auto">
+          <span class="price">${this.money(m.price)}</span>
+          <button class="btn" ${(!m.available || m.stockCount <= 0) ? 'disabled' : ''}
+                  onclick="App.addToCart(${m.id})">Add</button>
+        </div>
+      </div>`).join('') || '<div class="empty">No items match your filters.</div>';
+  },
+  addToCart(id) {
+    const item = this.menu.find(m => m.id === id);
+    if (!item) return;
+    const current = this.cart.get(id) || 0;
+    if (current >= item.stockCount) return this.toast('Only ' + item.stockCount + ' left of ' + item.name, 'err');
+    if (current >= 10) return this.toast('Max 10 per item', 'err');
+    this.cart.set(id, current + 1);
+    this.renderCart();
+  },
+  changeQty(id, delta) {
+    const next = (this.cart.get(id) || 0) + delta;
+    if (next <= 0) this.cart.delete(id); else this.cart.set(id, next);
+    this.renderCart();
+  },
+  clearCart() { this.cart.clear(); this.renderCart(); },
+  cartTotal() {
+    let t = 0;
+    this.cart.forEach((qty, id) => {
+      const item = this.menu.find(m => m.id === id);
+      if (item) t += Number(item.price) * qty;
+    });
+    return t;
+  },
+  renderCart() {
+    const box = this.el('cart-lines');
+    if (this.cart.size === 0) {
+      box.innerHTML = '<div class="empty small">Cart is empty</div>';
+    } else {
+      box.innerHTML = [...this.cart.entries()].map(([id, qty]) => {
+        const item = this.menu.find(m => m.id === id);
+        if (!item) return '';
+        return `<div class="cart-line">
+          <div>
+            <div style="font-weight:600">${item.name}</div>
+            <div class="small muted">${this.money(item.price)} each</div>
+          </div>
+          <div class="qty">
+            <button onclick="App.changeQty(${id},-1)">−</button>
+            <span style="min-width:18px;text-align:center">${qty}</span>
+            <button onclick="App.changeQty(${id},1)">+</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    this.el('cart-total').textContent = this.money(this.cartTotal());
+  },
+
+  // ---------- slots / wallet ----------
+  async loadSlots() {
+    this.slots = await this.api('/slots');
+    const sel = this.el('slot-select');
+    sel.innerHTML = this.slots.map(s => `
+      <option value="${s.id}" ${s.openForBooking ? '' : 'disabled'}>
+        ${s.label} — ${s.openForBooking ? s.remaining + ' free' : 'closed'}
+      </option>`).join('');
+    const firstOpen = this.slots.find(s => s.openForBooking);
+    if (firstOpen) sel.value = firstOpen.id;
+  },
+  async loadWallet() {
+    const w = await this.api('/wallet');
+    this.el('wallet-pill').textContent = 'Wallet: ' + this.money(w.balance);
+  },
+  async topUp() {
+    const raw = prompt('Add money to your wallet (₹10 - ₹5000):', '200');
+    if (!raw) return;
+    try {
+      const w = await this.api('/wallet/topup', { method:'POST', body: JSON.stringify({ amount: Number(raw) }) });
+      this.el('wallet-pill').textContent = 'Wallet: ' + this.money(w.balance);
+      this.toast('Wallet topped up');
+    } catch (err) { this.toast(err.message, 'err'); }
+  },
+
+  // ---------- ordering ----------
+  async placeOrder() {
+    if (this.cart.size === 0) return this.toast('Your cart is empty', 'err');
+    const lines = [...this.cart.entries()].map(([id, qty]) => ({ menuItemId: id, quantity: qty }));
+    const key = 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    const btn = document.querySelector('aside.card button.btn:last-of-type');
+    if (btn) btn.disabled = true;
+    try {
+      const order = await this.api('/orders', {
+        method: 'POST',
+        headers: { 'Idempotency-Key': key },
+        body: JSON.stringify({
+          slotId: Number(this.el('slot-select').value),
+          items: lines,
+          paymentMethod: this.el('pay-method').value,
+          notes: this.el('order-notes').value,
+          idempotencyKey: key
+        })
+      });
+      this.cart.clear();
+      this.renderCart();
+      this.el('order-notes').value = '';
+      this.toast('Order #' + order.id + ' placed. Pickup code ' + order.pickupCode);
+      await this.loadWallet();
+      await this.loadSlots();
+      await this.loadMenu();
+      this.route('orders');
+    } catch (err) {
+      this.toast(err.message, 'err');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  },
+  async loadOrders() {
+    const orders = await this.api('/orders/mine');
+    const box = this.el('orders-list');
+    if (!orders.length) { box.innerHTML = '<div class="card empty">No orders yet. Order something from the menu.</div>'; return; }
+    box.innerHTML = orders.map(o => `
+      <div class="card">
+        <div class="spread">
+          <div class="row">
+            <strong>Order #${o.id}</strong>
+            <span class="pill ${o.status}">${o.status}</span>
+            <span class="small muted">${new Date(o.createdAt).toLocaleString()}</span>
+          </div>
+          <div class="row">
+            <span class="small muted">Pickup</span>
+            <span class="code">${o.pickupCode}</span>
+          </div>
+        </div>
+        <div class="small muted" style="margin:8px 0">${o.slotLabel} · ${o.paymentMethod}</div>
+        <table>
+          <tbody>${o.items.map(i => `<tr>
+            <td>${i.name}</td><td class="small muted">× ${i.quantity}</td>
+            <td style="text-align:right">${this.money(i.lineTotal)}</td></tr>`).join('')}</tbody>
+        </table>
+        <div class="spread" style="margin-top:10px">
+          <strong>${this.money(o.totalAmount)}</strong>
+          ${['PLACED','PREPARING'].includes(o.status)
+            ? `<button class="btn ghost" onclick="App.cancelOrder(${o.id})">Cancel order</button>` : ''}
+        </div>
+      </div>`).join('');
+  },
+  async cancelOrder(id) {
+    if (!confirm('Cancel this order? Wallet payments are refunded instantly.')) return;
+    try { await this.api('/orders/' + id + '/cancel', { method:'POST' });
+          this.toast('Order cancelled and refunded'); this.loadOrders(); this.loadWallet(); this.loadMenu(); }
+    catch (err) { this.toast(err.message, 'err'); }
+  },
+
+  // ---------- kitchen ----------
+  async loadKitchen() {
+    const queue = await this.api('/staff/queue');
+    const box = this.el('kitchen-list');
+    if (!queue.length) { box.innerHTML = '<div class="card empty">Queue is clear. Nothing waiting.</div>'; return; }
+    box.innerHTML = queue.map(o => {
+      const next = { PLACED:'PREPARING', PREPARING:'READY', READY:'COMPLETED' }[o.status];
+      const label = { PREPARING:'Start preparing', READY:'Mark ready', COMPLETED:'Collected' }[next];
+      return `<div class="card">
+        <div class="spread">
+          <div class="row">
+            <strong>#${o.id}</strong>
+            <span class="pill ${o.status}">${o.status}</span>
+            <span class="small muted">${o.slotLabel}</span>
+          </div>
+          <div class="row">
+            <span class="small muted">Code</span><span class="code">${o.pickupCode}</span>
+            <button class="btn" onclick="App.advance(${o.id},'${next}')">${label}</button>
+          </div>
+        </div>
+        <div class="small muted" style="margin:6px 0">${o.studentName}${o.notes ? ' · note: ' + o.notes : ''}</div>
+        <table><tbody>${o.items.map(i => `<tr><td>${i.name}</td><td class="small muted">× ${i.quantity}</td>
+          <td style="text-align:right">${this.money(i.lineTotal)}</td></tr>`).join('')}</tbody></table>
+      </div>`;
+    }).join('');
+  },
+  async advance(id, status) {
+    try { await this.api('/orders/' + id + '/status', { method:'PATCH', body: JSON.stringify({ status }) });
+          this.loadKitchen(); }
+    catch (err) { this.toast(err.message, 'err'); }
+  },
+
+  // ---------- admin ----------
+  async loadAdmin() {
+    const r = await this.api('/staff/report/today');
+    this.el('admin-metrics').innerHTML = `
+      <div class="metric"><div class="k">Orders today</div><div class="v">${r.ordersToday}</div></div>
+      <div class="metric"><div class="k">Revenue today</div><div class="v">${this.money(r.revenueToday)}</div></div>
+      <div class="metric"><div class="k">Active orders</div><div class="v">${r.activeOrders}</div></div>`;
+
+    const menu = await this.api('/menu');
+    this.el('admin-menu').innerHTML = menu.map(m => `
+      <tr>
+        <td>${m.name}<div class="small muted">${m.categoryName}</div></td>
+        <td>${this.money(m.price)}</td>
+        <td><input type="number" min="0" max="500" value="${m.stockCount}" style="width:80px"
+             onchange="App.setStock(${m.id}, this.value)"></td>
+        <td><input type="checkbox" ${m.available ? 'checked' : ''} style="width:auto"
+             onchange="App.setStock(${m.id}, null, this.checked)"></td>
+      </tr>`).join('');
+
+    this.el('admin-slots').innerHTML = r.slotLoad.map(s => {
+      const pct = Math.min(100, Math.round(s.booked / Math.max(1, s.capacity) * 100));
+      return `<div>
+        <div class="spread small"><span>${s.label}</span><span class="muted">${s.booked}/${s.capacity}</span></div>
+        <div class="bar" style="margin-top:4px"><i style="width:${pct}%"></i></div>
+      </div>`;
+    }).join('') || '<div class="small muted">No slots</div>';
+
+    this.el('admin-top').innerHTML = r.topItems.map(t =>
+      `<div class="spread"><span>${t.name}</span>
+        <span class="muted">${t.quantity} sold · ${this.money(t.revenue)}</span></div>`).join('')
+      || '<div class="small muted">No sales yet today</div>';
+  },
+  async setStock(id, stockCount, available) {
+    const body = {};
+    if (stockCount !== null) body.stockCount = Number(stockCount);
+    if (available !== undefined) body.available = available;
+    try { await this.api('/admin/menu/' + id + '/stock', { method:'PATCH', body: JSON.stringify(body) }); this.toast('Menu updated'); }
+    catch (err) { this.toast(err.message, 'err'); }
+  },
+
+  // ---------- boot ----------
+  async boot() {
+    document.querySelectorAll('[data-auth]').forEach(b => b.onclick = () => {
+      document.querySelectorAll('[data-auth]').forEach(x => x.classList.toggle('active', x === b));
+      this.el('form-login').classList.toggle('hidden', b.dataset.auth !== 'login');
+      this.el('form-register').classList.toggle('hidden', b.dataset.auth !== 'register');
+    });
+
+    if (this.token) {
+      try {
+        this.user = await this.api('/auth/me');
+        this.current = 'menu';
+        await this.route('menu');
+        return;
+      } catch { this.token = null; localStorage.removeItem('cb_token'); }
+    }
+    this.show('auth');
+  }
+};
+App.boot();
+</script>
+</body>
+</html>
