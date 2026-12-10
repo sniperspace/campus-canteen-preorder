@@ -37,6 +37,41 @@ Build a runnable jar:
 
 ---
 
+## Requirement mapping (project specification)
+
+| Requirement | Where it lives | Status |
+|---|---|---|
+| 1. User registration and login | `AuthController`, `AuthService`, PBKDF2 hashing | Done |
+| 2. Frontend in HTML and CSS | `src/main/resources/static/index.html` | Done |
+| 3. Backend processing in Java | `service/` package (Spring MVC) | Done |
+| 4. MySQL + JDBC | `application-mysql.properties`, `jdbc/MenuJdbcDao` (plain SQL via `JdbcTemplate`) | Done (SQL layer), H2 used for the free hosted demo |
+| 5. Insert / Update / Delete / **Search** | `MenuJdbcDao` (insert, updatePriceAndStock, delete, search) | Done |
+| 6. Form validation | Bean Validation on DTOs + HTML5 constraints | Done |
+| 7. Admin and user modules | Roles STUDENT / STAFF / ADMIN | Done |
+| Servlets | `servlet/MenuSearchServlet` (`@WebServlet`) | Done |
+| Tomcat | Embedded by Spring Boot, starts on port 8080 | Done |
+| JSP | Not used (single-page front end) | Not implemented |
+
+### Run against MySQL instead of H2
+
+```bash
+# 1. start MySQL and create the database
+mysql -u root -p -e "CREATE DATABASE canteen CHARACTER SET utf8mb4;"
+
+# 2. run with the mysql profile (password comes from the environment, never committed)
+export MYSQL_PASSWORD=yourpassword        # Windows: set MYSQL_PASSWORD=yourpassword
+./mvnw spring-boot:run -Dspring-boot.run.profiles=mysql
+```
+
+Tables are created automatically by Hibernate's `ddl-auto=update`.
+
+### JDBC + Servlet demos (plain SQL, no ORM)
+
+```bash
+curl "http://localhost:8080/api/menu/search?q=dosa"    # JDBC search via Spring
+curl "http://localhost:8080/servlet/menu?q=coffee"     # plain HttpServlet + JDBC
+```
+
 ## What the app does
 
 **Student**
@@ -117,6 +152,8 @@ com.campus.canteen
 | POST | `/api/auth/login` | public | Get a token |
 | GET | `/api/auth/me` | any | Current user |
 | GET | `/api/menu` | public | Menu (`?categoryId=&veg=&onlyAvailable=`) |
+| GET | `/api/menu/search?q=` | public | **JDBC** text search over name/description |
+| GET | `/servlet/menu?q=` | public | Plain **HttpServlet** returning JDBC results as JSON |
 | GET | `/api/categories` | public | Categories |
 | GET | `/api/slots` | public | Pickup slots with remaining capacity |
 | POST | `/api/orders` | student | Place an order (send `Idempotency-Key`) |

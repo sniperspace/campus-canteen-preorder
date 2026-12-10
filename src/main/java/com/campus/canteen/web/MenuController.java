@@ -1,7 +1,6 @@
 package com.campus.canteen.web;
 
-import com.campus.canteen.domain.MenuItem;
-import com.campus.canteen.repo.MenuItemRepository;
+import com.campus.canteen.jdbc.MenuJdbcDao;
 import com.campus.canteen.security.ApiException;
 import com.campus.canteen.security.AuthContext;
 import com.campus.canteen.service.MenuService;
@@ -17,9 +16,21 @@ import java.util.List;
 public class MenuController {
 
     private final MenuService menu;
+    private final MenuJdbcDao menuJdbc;
 
-    public MenuController(MenuService menu) {
+    public MenuController(MenuService menu, MenuJdbcDao menuJdbc) {
         this.menu = menu;
+        this.menuJdbc = menuJdbc;
+    }
+
+    /**
+     * SQL search (requirement: Search operation) implemented with plain JDBC,
+     * not with the ORM, so the query is visible as SQL.
+     */
+    @GetMapping("/menu/search")
+    public java.util.List<MenuJdbcDao.MenuRow> search(@RequestParam(name = "q", defaultValue = "") String q,
+                                                     @RequestParam(name = "limit", defaultValue = "20") int limit) {
+        return menuJdbc.search(q, Math.max(1, Math.min(50, limit)));
     }
 
     /** Public: the menu is readable before login so the landing page can show it. */

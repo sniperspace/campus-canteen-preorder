@@ -186,8 +186,8 @@ strong { color: #111; }
 <tbody>
 <tr><td>Language</td><td>Java 21</td><td>Platform independence, strong typing, standard in enterprise backends</td></tr>
 <tr><td>Framework</td><td>Spring Boot 4.2</td><td>Auto-configuration, embedded server, dependency injection</td></tr>
-<tr><td>Persistence</td><td>Spring Data JPA + Hibernate</td><td>Removes boilerplate SQL, maps objects to tables</td></tr>
-<tr><td>Database</td><td>H2 (file mode)</td><td>Zero-install database for a demo; SQL-compatible with PostgreSQL</td></tr>
+<tr><td>Persistence</td><td>Spring Data JPA + Hibernate <strong>and</strong> plain JDBC (<code>JdbcTemplate</code>)</td><td>ORM for the domain model, explicit SQL for search and reporting (JDBC requirement)</td></tr>
+<tr><td>Database</td><td><strong>MySQL 8</strong> (production) / H2 file mode (demo)</td><td>MySQL over the JDBC driver; H2 keeps the hosted demo self-contained</td></tr>
 <tr><td>Web layer</td><td>Spring MVC REST controllers</td><td>Clean separation of HTTP concerns from business logic</td></tr>
 <tr><td>Front end</td><td>HTML5, CSS3, vanilla JavaScript (<code>fetch</code>)</td><td>No build step, no framework overhead, one deployable unit</td></tr>
 <tr><td>Security</td><td>HMAC-SHA256 signed bearer tokens, PBKDF2 password hashing</td><td>Stateless authentication, no plain-text passwords</td></tr>
@@ -307,6 +307,22 @@ OrderItem.menuItemId  ──(reference, not FK enforced, items may be retired)</
 <p><strong>wallet_txn</strong> — an audit trail of every TOPUP / DEBIT / REFUND with the resulting balance.</p>
 <hr>
 <h2 id="sec-8">8. MODULE DESCRIPTION</h2>
+<h3>8.0 Java Servlet and JDBC layers</h3>
+<p>Two layers exist specifically to meet the project specification:</p>
+<ul>
+<li><strong><code>MenuSearchServlet</code></strong> (<code>@WebServlet(&quot;/servlet/menu&quot;)</code>) — a plain Jakarta Servlet written</li>
+</ul>
+<p>directly against the servlet API: <code>doGet()</code>, <code>request.getParameter()</code>, an explicit status</p>
+<p>code and a JSON body assembled by hand. It performs the search through JDBC.</p>
+<ul>
+<li><strong><code>MenuJdbcDao</code></strong> — data access using explicit SQL statements (<code>PreparedStatement</code> via</li>
+</ul>
+<p>Spring&#x27;s <code>JdbcTemplate</code>) rather than the ORM: <code>insert</code>, <code>updatePriceAndStock</code>,</p>
+<p><code>setAvailability</code>, <code>delete</code> and a <code>search</code> that is a real SQL <code>WHERE ... LIKE</code> query with</p>
+<p>bound parameters (so it is safe from SQL injection).</p>
+<p>The application runs on MySQL when started with <code>-Dspring-boot.run.profiles=mysql</code>, using</p>
+<p><code>spring.datasource.url=jdbc:mysql://localhost:3306/canteen</code>. H2 is kept for the free hosted</p>
+<p>demo, where no MySQL server is available.</p>
 <h3>8.1 Authentication module</h3>
 <p>Registration with email uniqueness, PBKDF2-HMAC-SHA256 password hashing with a per-user salt,</p>
 <p>login issuing an HMAC-signed token of the form <code>base64(userId:role:expiry).signature</code>. Because</p>
@@ -357,6 +373,8 @@ OrderItem.menuItemId  ──(reference, not FK enforced, items may be retired)</
 <tr><td>GET</td><td><code>/api/auth/me</code></td><td>Any role</td><td>Current user</td></tr>
 <tr><td>GET</td><td><code>/api/menu</code></td><td>Public</td><td>Menu with optional filters</td></tr>
 <tr><td>GET</td><td><code>/api/categories</code></td><td>Public</td><td>Category list</td></tr>
+<tr><td>GET</td><td><code>/api/menu/search?q=</code></td><td>Public</td><td><strong>JDBC</strong> text search (<code>MenuJdbcDao</code>)</td></tr>
+<tr><td>GET</td><td><code>/servlet/menu?q=</code></td><td>Public</td><td>Plain <strong>HttpServlet</strong> + JDBC, JSON written by hand</td></tr>
 <tr><td>GET</td><td><code>/api/slots</code></td><td>Public</td><td>Slots with remaining capacity</td></tr>
 <tr><td>POST</td><td><code>/api/orders</code></td><td>Student</td><td>Place an order</td></tr>
 <tr><td>GET</td><td><code>/api/orders/mine</code></td><td>Student</td><td>Order history</td></tr>

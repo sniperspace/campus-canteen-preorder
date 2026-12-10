@@ -142,8 +142,8 @@ daily dashboard of orders, revenue and slot load.
 |---|---|---|
 | Language | Java 21 | Platform independence, strong typing, standard in enterprise backends |
 | Framework | Spring Boot 4.2 | Auto-configuration, embedded server, dependency injection |
-| Persistence | Spring Data JPA + Hibernate | Removes boilerplate SQL, maps objects to tables |
-| Database | H2 (file mode) | Zero-install database for a demo; SQL-compatible with PostgreSQL |
+| Persistence | Spring Data JPA + Hibernate **and** plain JDBC (`JdbcTemplate`) | ORM for the domain model, explicit SQL for search and reporting (JDBC requirement) |
+| Database | **MySQL 8** (production) / H2 file mode (demo) | MySQL over the JDBC driver; H2 keeps the hosted demo self-contained |
 | Web layer | Spring MVC REST controllers | Clean separation of HTTP concerns from business logic |
 | Front end | HTML5, CSS3, vanilla JavaScript (`fetch`) | No build step, no framework overhead, one deployable unit |
 | Security | HMAC-SHA256 signed bearer tokens, PBKDF2 password hashing | Stateless authentication, no plain-text passwords |
@@ -278,6 +278,22 @@ so a later price change cannot rewrite an old bill.
 
 ## 8. MODULE DESCRIPTION
 
+### 8.0 Java Servlet and JDBC layers
+
+Two layers exist specifically to meet the project specification:
+
+- **`MenuSearchServlet`** (`@WebServlet("/servlet/menu")`) — a plain Jakarta Servlet written
+  directly against the servlet API: `doGet()`, `request.getParameter()`, an explicit status
+  code and a JSON body assembled by hand. It performs the search through JDBC.
+- **`MenuJdbcDao`** — data access using explicit SQL statements (`PreparedStatement` via
+  Spring's `JdbcTemplate`) rather than the ORM: `insert`, `updatePriceAndStock`,
+  `setAvailability`, `delete` and a `search` that is a real SQL `WHERE ... LIKE` query with
+  bound parameters (so it is safe from SQL injection).
+
+The application runs on MySQL when started with `-Dspring-boot.run.profiles=mysql`, using
+`spring.datasource.url=jdbc:mysql://localhost:3306/canteen`. H2 is kept for the free hosted
+demo, where no MySQL server is available.
+
 ### 8.1 Authentication module
 Registration with email uniqueness, PBKDF2-HMAC-SHA256 password hashing with a per-user salt,
 login issuing an HMAC-signed token of the form `base64(userId:role:expiry).signature`. Because
@@ -342,6 +358,8 @@ Any other transition is rejected with `409 BAD_TRANSITION`. This prevents states
 | GET | `/api/auth/me` | Any role | Current user |
 | GET | `/api/menu` | Public | Menu with optional filters |
 | GET | `/api/categories` | Public | Category list |
+| GET | `/api/menu/search?q=` | Public | **JDBC** text search (`MenuJdbcDao`) |
+| GET | `/servlet/menu?q=` | Public | Plain **HttpServlet** + JDBC, JSON written by hand |
 | GET | `/api/slots` | Public | Slots with remaining capacity |
 | POST | `/api/orders` | Student | Place an order |
 | GET | `/api/orders/mine` | Student | Order history |
