@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Campus Bites - Project Report</title>
+<style>
+@page { size: A4; margin: 18mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: Georgia, 'Times New Roman', serif; font-size: 10.5pt; line-height: 1.55;
+       color: #1a1a1a; max-width: 182mm; margin: 0 auto; padding: 8mm 4mm; background: #fff; }
+h1.doc-title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 23pt; text-align: center;
+       letter-spacing: .4px; margin: 4mm 0 3mm; color: #0b3d33; }
+h2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14pt; color: #0b3d33;
+     border-bottom: 2px solid #0f6f5c; padding-bottom: 3px; margin: 9mm 0 4mm;
+     page-break-after: avoid; }
+h3 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5pt; margin: 6mm 0 3mm;
+     color: #14443a; page-break-after: avoid; }
+h4 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; margin: 5mm 0 2mm; }
+p { margin: 0 0 3.2mm; text-align: justify; }
+ul, ol { margin: 0 0 3.5mm 6mm; padding-left: 4mm; }
+li { margin-bottom: 1.2mm; }
+hr { border: 0; border-top: 1px solid #ccc; margin: 6mm 0; }
+table { border-collapse: collapse; width: 100%; margin: 3mm 0 5mm; font-size: 8.8pt;
+        font-family: 'Segoe UI', Arial, sans-serif; page-break-inside: avoid; }
+th { background: #0f6f5c; color: #fff; text-align: left; padding: 2mm 2.2mm; font-weight: 600; }
+td { border-bottom: 1px solid #dcdcdc; padding: 1.8mm 2.2mm; vertical-align: top;
+     word-break: break-word; }
+tr:nth-child(even) td { background: #f6f8f7; }
+code { font-family: Consolas, 'Courier New', monospace; font-size: 9pt;
+       background: #f2f2ef; padding: 0.5mm 1.2mm; border-radius: 2px; }
+pre { background: #f7f7f4; border: 1px solid #e2e2dc; border-left: 3px solid #0f6f5c;
+      padding: 3mm; overflow-x: auto; page-break-inside: avoid; margin: 3mm 0 5mm; }
+pre code { background: none; padding: 0; font-size: 8.6pt; line-height: 1.45; }
+figure { margin: 4mm 0 6mm; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 100%; border: 1px solid #d5d5d0; border-radius: 3px; }
+figcaption { font-size: 9pt; color: #555; font-style: italic; margin-top: 1.5mm;
+             font-family: 'Segoe UI', Arial, sans-serif; }
+.toc { page-break-after: always; margin-top: 6mm; }
+.toc-title { border-bottom: 2px solid #0f6f5c; }
+.toc ol { margin-left: 3mm; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10pt; }
+.toc li { margin-bottom: 1.5mm; }
+.toc a { color: #14443a; text-decoration: none; }
+strong { color: #111; }
+@media print { body { padding: 0; } a { color: #000; text-decoration: none; } }
+</style>
+</head><body>
+<h1 class="doc-title">ONLINE CAMPUS CANTEEN PRE-ORDERING SYSTEM</h1>
+<h3>&quot;Campus Bites&quot;</h3>
+<p><strong>A Project Report submitted in partial fulfilment of the requirements for the award of the degree</strong></p>
+<table>
+<thead><tr><th></th><th></th></tr></thead>
+<tbody>
+<tr><td><strong>Submitted by</strong></td><td><em>Your Name</em></td></tr>
+<tr><td><strong>Roll Number</strong></td><td><em>Your Roll No.</em></td></tr>
+<tr><td><strong>Course / Semester</strong></td><td><em>B.Tech CSE / Semester </em></td></tr>
+<tr><td><strong>Guide</strong></td><td><em>Faculty Name</em></td></tr>
+<tr><td><strong>Department</strong></td><td><em>Department of Computer Science &amp; Engineering</em></td></tr>
+<tr><td><strong>Institution</strong></td><td><em>Your College Name</em></td></tr>
+<tr><td><strong>Academic Year</strong></td><td>2026–27</td></tr>
+</tbody></table>
+<p><strong>Live demo:</strong> https://github.com/sniperspace/campus-canteen-preorder</p>
+<hr>
+<h2 id="sec-1">ABSTRACT</h2>
+<p>Campus canteens in most colleges operate on a walk-in, pay-at-counter model. The result is a</p>
+<p>predictable daily problem: students arrive in a short lunch break, queue for 15–25 minutes,</p>
+<p>and often leave without eating. The canteen staff, in turn, cannot estimate demand and end up</p>
+<p>with wasted food or shortages.</p>
+<p>This project presents <strong>Campus Bites</strong>, an online canteen pre-ordering system built in Java</p>
+<p>with Spring Boot and a relational database. Students browse the live menu, place an order,</p>
+<p>select a <strong>pickup time slot</strong> and pay from a digital <strong>campus wallet</strong>. The kitchen receives the</p>
+<p>order instantly on a queue screen and moves it through <code>PLACED → PREPARING → READY → COMPLETED</code>.</p>
+<p>Each order carries a short <strong>pickup code</strong>, so collection takes seconds instead of a queue.</p>
+<p>The distinguishing feature of the system is not the screens but the <strong>correctness rules</strong> it</p>
+<p>enforces at the database level: slot capacity is limited with a conditional update, stock is</p>
+<p>decremented atomically inside a single transaction, prices are always recalculated on the</p>
+<p>server, order submission is <strong>idempotent</strong>, and access to an order is restricted to its owner</p>
+<p>or to canteen staff. These rules were validated by an automated test suite of nine tests, all</p>
+<p>of which pass.</p>
+<hr>
+<nav class="toc"><h2 class="toc-title">Table of Contents</h2><ol>
+<li><a href="#sec-1">1. INTRODUCTION</a></li>
+<li><a href="#sec-2">2. OBJECTIVES</a></li>
+<li><a href="#sec-3">3. SCOPE AND LIMITATIONS</a></li>
+<li><a href="#sec-4">4. SYSTEM REQUIREMENTS</a></li>
+<li><a href="#sec-5">5. TECHNOLOGY STACK</a></li>
+<li><a href="#sec-6">6. SYSTEM ARCHITECTURE</a></li>
+<li><a href="#sec-7">7. DATABASE DESIGN</a></li>
+<li><a href="#sec-8">8. MODULE DESCRIPTION</a></li>
+<li><a href="#sec-9">9. BUSINESS RULES IMPLEMENTED</a></li>
+<li><a href="#sec-10">10. API SUMMARY</a></li>
+<li><a href="#sec-11">11. SECURITY MEASURES</a></li>
+<li><a href="#sec-12">12. TESTING</a></li>
+<li><a href="#sec-13">13. SCREENSHOTS</a></li>
+<li><a href="#sec-14">14. DEPLOYMENT</a></li>
+<li><a href="#sec-15">15. RESULTS AND CONCLUSION</a></li>
+<li><a href="#sec-16">16. FUTURE SCOPE</a></li>
+<li><a href="#sec-17">17. REFERENCES</a></li>
+</ol></nav>
+<h2 id="sec-1">1. INTRODUCTION</h2>
+<h3>1.1 Problem statement</h3>
+<p>A typical college canteen serves several hundred students within a 60–90 minute break. Because</p>
+<p>ordering is entirely manual, three problems repeat every day:</p>
+<ol>
+<li><strong>Congestion</strong> — ordering, payment and collection all happen in the same place at the same time.</li>
+<li><strong>Unpredictable demand</strong> — the kitchen learns how many plates are needed only when the queue forms.</li>
+<li><strong>No advance ordering</strong> — a class that ends late means no lunch.</li>
+</ol>
+<h3>1.2 Motivation</h3>
+<p>A pre-ordering system shifts the queue from the counter to the internet. If the order is placed</p>
+<p>beforehand, the kitchen can batch-cook, the student spends 10 seconds at collection, and demand</p>
+<p>becomes visible as data.</p>
+<h3>1.3 Existing system</h3>
+<table>
+<thead><tr><th>Aspect</th><th>Existing manual system</th></tr></thead>
+<tbody>
+<tr><td>Ordering</td><td>Verbal, at the counter</td></tr>
+<tr><td>Payment</td><td>Cash or UPI at the counter</td></tr>
+<tr><td>Waiting</td><td>15–25 minutes in peak hours</td></tr>
+<tr><td>Demand data</td><td>None</td></tr>
+<tr><td>Stock tracking</td><td>Manual, error-prone</td></tr>
+<tr><td>Order history</td><td>None</td></tr>
+</tbody></table>
+<h3>1.4 Proposed system</h3>
+<p>A web application in which a student orders before break, receives a pickup slot and a pickup</p>
+<p>code, and collects without standing in line. The canteen gets a live kitchen queue and a</p>
+<p>daily dashboard of orders, revenue and slot load.</p>
+<hr>
+<h2 id="sec-2">2. OBJECTIVES</h2>
+<ol>
+<li>Allow a student to pre-order canteen food from any device with a browser.</li>
+<li>Distribute demand across time using <strong>pickup slots</strong> with a fixed capacity.</li>
+<li>Eliminate overselling of items by tracking stock transactionally.</li>
+<li>Provide a kitchen screen that shows pending orders in the correct order.</li>
+<li>Provide the canteen administrator with a daily report of orders, revenue and stock.</li>
+<li>Implement authentication and role-based authorisation suitable for a multi-user system.</li>
+</ol>
+<hr>
+<h2 id="sec-3">3. SCOPE AND LIMITATIONS</h2>
+<h3>3.1 Scope</h3>
+<ul>
+<li>Three roles: <strong>STUDENT</strong>, <strong>KITCHEN STAFF</strong>, <strong>ADMIN</strong></li>
+<li>Menu browsing with category and vegetarian filters</li>
+<li>Cart, pickup-slot selection, wallet or cash payment</li>
+<li>Order lifecycle with a fixed, enforceed status transition table</li>
+<li>Cancellation with automatic refund and stock restoration</li>
+<li>Kitchen queue and status updates</li>
+<li>Administrative stock and availability control, daily report</li>
+</ul>
+<h3>3.2 Limitations (stated explicitly)</h3>
+<ul>
+<li><strong>Payment gateway is mocked.</strong> Wallet top-up credits the balance directly; no real UPI</li>
+</ul>
+<p>integration. <code>Payment</code> and <code>WalletTxn</code> tables are already in place for a future integration.</p>
+<ul>
+<li><strong>Email/SMS notifications are not implemented.</strong></li>
+<li>The demo runs on an embedded H2 database; a production deployment would use PostgreSQL.</li>
+<li>Slots are recurring daily windows; a per-date slot calendar for the next 7 days is future scope.</li>
+</ul>
+<hr>
+<h2 id="sec-4">4. SYSTEM REQUIREMENTS</h2>
+<h3>4.1 Hardware</h3>
+<table>
+<thead><tr><th>Component</th><th>Minimum</th></tr></thead>
+<tbody>
+<tr><td>Processor</td><td>Dual-core 1.6 GHz</td></tr>
+<tr><td>RAM</td><td>2 GB (client), 512 MB (server container)</td></tr>
+<tr><td>Disk</td><td>200 MB for the application and database</td></tr>
+<tr><td>Network</td><td>Internet connection for online deployment</td></tr>
+</tbody></table>
+<h3>4.2 Software</h3>
+<table>
+<thead><tr><th>Component</th><th>Version</th></tr></thead>
+<tbody>
+<tr><td>Operating system</td><td>Windows / Linux / macOS</td></tr>
+<tr><td>JDK</td><td>Java 21 (LTS)</td></tr>
+<tr><td>Framework</td><td>Spring Boot 4.2</td></tr>
+<tr><td>Database</td><td>H2 2.x (development and demo)</td></tr>
+<tr><td>Build tool</td><td>Maven (via Maven Wrapper)</td></tr>
+<tr><td>Browser</td><td>Chrome / Edge / Firefox</td></tr>
+<tr><td>Version control</td><td>Git + GitHub</td></tr>
+<tr><td>Testing</td><td>JUnit 5, AssertJ, Spring Boot Test</td></tr>
+<tr><td>Deployment</td><td>Docker, Render</td></tr>
+</tbody></table>
+<hr>
+<h2 id="sec-5">5. TECHNOLOGY STACK</h2>
+<table>
+<thead><tr><th>Layer</th><th>Technology</th><th>Reason for choice</th></tr></thead>
+<tbody>
+<tr><td>Language</td><td>Java 21</td><td>Platform independence, strong typing, standard in enterprise backends</td></tr>
+<tr><td>Framework</td><td>Spring Boot 4.2</td><td>Auto-configuration, embedded server, dependency injection</td></tr>
+<tr><td>Persistence</td><td>Spring Data JPA + Hibernate</td><td>Removes boilerplate SQL, maps objects to tables</td></tr>
+<tr><td>Database</td><td>H2 (file mode)</td><td>Zero-install database for a demo; SQL-compatible with PostgreSQL</td></tr>
+<tr><td>Web layer</td><td>Spring MVC REST controllers</td><td>Clean separation of HTTP concerns from business logic</td></tr>
+<tr><td>Front end</td><td>HTML5, CSS3, vanilla JavaScript (<code>fetch</code>)</td><td>No build step, no framework overhead, one deployable unit</td></tr>
+<tr><td>Security</td><td>HMAC-SHA256 signed bearer tokens, PBKDF2 password hashing</td><td>Stateless authentication, no plain-text passwords</td></tr>
+<tr><td>Testing</td><td>JUnit 5 + AssertJ</td><td>Automated verification of business rules</td></tr>
+<tr><td>Containerisation</td><td>Docker</td><td>Identical environment locally and on the host</td></tr>
+<tr><td>CI</td><td>GitHub Actions</td><td>Automatic build and test on every push</td></tr>
+</tbody></table>
+<hr>
+<h2 id="sec-6">6. SYSTEM ARCHITECTURE</h2>
+<h3>6.1 Layered architecture</h3>
+<pre><code>        Browser (HTML + JS, fetch)
+                 │  Authorization: Bearer &lt;token&gt;
+                 ▼
+┌────────────────────────────────────────────────────────────┐
+│                     Spring Boot application                │
+│                                                            │
+│  Controller layer   → HTTP mapping, validation, role check │
+│  Service layer      → business rules, @Transactional      │
+│  Repository layer   → Spring Data JPA, conditional UPDATE  │
+│  Domain layer       → entities, enums, snapshots          │
+└────────────────────────────────────────────────────────────┘
+                 ▼
+        H2 database (file: data/canteen.mv.db)</code></pre>
+<p><strong>Design rule:</strong> controllers never touch repositories directly, entities never call services,</p>
+<p>and no business rule lives in a controller. Every rule that matters is inside <code>OrderService</code></p>
+<p>and runs inside a single database transaction.</p>
+<h3>6.2 Request flow for placing an order</h3>
+<ol>
+<li>Browser sends <code>POST /api/orders</code> with a bearer token and an <code>Idempotency-Key</code>.</li>
+<li><code>AuthFilter</code> validates the token and loads the user into a per-request <code>AuthContext</code>.</li>
+<li><code>OrderController</code> validates the request body and converts DTOs to service calls.</li>
+<li><code>OrderService.placeOrder()</code> opens a transaction and:</li>
+</ol>
+<p>checks for a duplicate idempotency key → validates the slot → recalculates the total from</p>
+<p>database prices → reserves stock with a conditional update → reserves slot capacity →</p>
+<p>debits the wallet → saves the order with snapshot line items.</p>
+<ol>
+<li>Any failure throws <code>ApiException</code>; the transaction rolls back and a JSON error is returned.</li>
+</ol>
+<hr>
+<h2 id="sec-7">7. DATABASE DESIGN</h2>
+<h3>7.1 Entity–relationship overview</h3>
+<pre><code>AppUser (1) ────&lt; FoodOrder (M) &gt;──── TimeSlot (1)
+                     │
+                     └──&lt; OrderItem (M)
+
+AppUser (1) ────&lt; WalletTxn (M)
+
+Category (1) ────&lt; MenuItem (M)
+OrderItem.menuItemId  ──(reference, not FK enforced, items may be retired)</code></pre>
+<h3>7.2 Table design</h3>
+<p><strong>app_user</strong></p>
+<table>
+<thead><tr><th>Column</th><th>Type</th><th>Constraint</th></tr></thead>
+<tbody>
+<tr><td>id</td><td>BIGINT</td><td>PK, auto-increment</td></tr>
+<tr><td>name</td><td>VARCHAR(80)</td><td>not null</td></tr>
+<tr><td>email</td><td>VARCHAR(120)</td><td>not null, <strong>unique</strong></td></tr>
+<tr><td>password_hash</td><td>VARCHAR(100)</td><td>not null, PBKDF2</td></tr>
+<tr><td>role</td><td>VARCHAR(16)</td><td>STUDENT / STAFF / ADMIN</td></tr>
+<tr><td>wallet_balance</td><td>DECIMAL(10,2)</td><td>not null</td></tr>
+<tr><td>created_at</td><td>TIMESTAMP</td><td>not null</td></tr>
+</tbody></table>
+<p><strong>menu_item</strong></p>
+<table>
+<thead><tr><th>Column</th><th>Type</th><th>Constraint</th></tr></thead>
+<tbody>
+<tr><td>id</td><td>BIGINT</td><td>PK</td></tr>
+<tr><td>name</td><td>VARCHAR(80)</td><td>not null</td></tr>
+<tr><td>description</td><td>VARCHAR(200)</td><td></td></tr>
+<tr><td>price</td><td>DECIMAL(10,2)</td><td>not null</td></tr>
+<tr><td>category_id</td><td>BIGINT</td><td>FK → category</td></tr>
+<tr><td>available</td><td>BOOLEAN</td><td>not null</td></tr>
+<tr><td>stock_count</td><td>INT</td><td>not null</td></tr>
+<tr><td>veg</td><td>BOOLEAN</td><td>not null</td></tr>
+<tr><td>version</td><td>BIGINT</td><td>optimistic locking</td></tr>
+</tbody></table>
+<p><strong>time_slot</strong></p>
+<table>
+<thead><tr><th>Column</th><th>Type</th><th>Constraint</th></tr></thead>
+<tbody>
+<tr><td>id</td><td>BIGINT</td><td>PK</td></tr>
+<tr><td>label</td><td>VARCHAR(30)</td><td>not null, unique</td></tr>
+<tr><td>start_time / end_time</td><td>TIME</td><td>not null</td></tr>
+<tr><td>capacity</td><td>INT</td><td>not null</td></tr>
+<tr><td>booked_count</td><td>INT</td><td>not null</td></tr>
+</tbody></table>
+<p><strong>food_order</strong></p>
+<table>
+<thead><tr><th>Column</th><th>Type</th><th>Constraint</th></tr></thead>
+<tbody>
+<tr><td>id</td><td>BIGINT</td><td>PK</td></tr>
+<tr><td>user_id</td><td>BIGINT</td><td>FK → app_user</td></tr>
+<tr><td>slot_id</td><td>BIGINT</td><td>FK → time_slot</td></tr>
+<tr><td>status</td><td>VARCHAR(16)</td><td>PLACED / PREPARING / READY / COMPLETED / CANCELLED</td></tr>
+<tr><td>payment_method</td><td>VARCHAR(16)</td><td>WALLET / CASH</td></tr>
+<tr><td>total_amount</td><td>DECIMAL(10,2)</td><td>not null</td></tr>
+<tr><td>pickup_code</td><td>VARCHAR(8)</td><td>not null</td></tr>
+<tr><td>idempotency_key</td><td>VARCHAR(60)</td><td><strong>unique with user_id</strong></td></tr>
+<tr><td>notes</td><td>VARCHAR(200)</td><td></td></tr>
+<tr><td>created_at / ready_at</td><td>TIMESTAMP</td><td></td></tr>
+<tr><td>index</td><td></td><td><code>(status, created_at)</code> for the kitchen queue</td></tr>
+</tbody></table>
+<p><strong>order_item</strong> — stores <strong>snapshots</strong> of the item name and unit price at the moment of ordering,</p>
+<p>so a later price change cannot rewrite an old bill.</p>
+<table>
+<thead><tr><th>Column</th><th>Type</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>id</td><td>BIGINT</td><td>PK</td></tr>
+<tr><td>order_id</td><td>BIGINT</td><td>FK → food_order</td></tr>
+<tr><td>menu_item_id</td><td>BIGINT</td><td>reference</td></tr>
+<tr><td>name_snapshot</td><td>VARCHAR(80)</td><td>price/name frozen at order time</td></tr>
+<tr><td>unit_price_snapshot</td><td>DECIMAL(10,2)</td><td></td></tr>
+<tr><td>quantity</td><td>INT</td><td></td></tr>
+<tr><td>line_total</td><td>DECIMAL(10,2)</td><td></td></tr>
+</tbody></table>
+<p><strong>wallet_txn</strong> — an audit trail of every TOPUP / DEBIT / REFUND with the resulting balance.</p>
+<hr>
+<h2 id="sec-8">8. MODULE DESCRIPTION</h2>
+<h3>8.1 Authentication module</h3>
+<p>Registration with email uniqueness, PBKDF2-HMAC-SHA256 password hashing with a per-user salt,</p>
+<p>login issuing an HMAC-signed token of the form <code>base64(userId:role:expiry).signature</code>. Because</p>
+<p>the payload is signed, a student cannot edit the token to claim the ADMIN role.</p>
+<h3>8.2 Menu module</h3>
+<p>Categories and items, filtered by category and vegetarian preference, with live stock counts.</p>
+<p>Administrators can change price, stock and availability.</p>
+<h3>8.3 Slot module</h3>
+<p>Defines pickup windows (breakfast, lunch, snacks, dinner) each with a capacity. The remaining</p>
+<p>capacity is calculated and shown before ordering. A booking closes a configurable number of</p>
+<p>minutes before the slot starts.</p>
+<h3>8.4 Ordering module</h3>
+<p>Cart → slot → payment. The server recalculates every price, reserves stock atomically, enforces</p>
+<p>slot capacity, debits the wallet and issues a four-character pickup code.</p>
+<h3>8.5 Kitchen module</h3>
+<p>Queue of orders in <code>PLACED</code>, <code>PREPARING</code>, <code>READY</code>, oldest first, each with the student&#x27;s name,</p>
+<p>pickup code and note (&quot;less spicy&quot;). One button advances the order to its next legal status.</p>
+<h3>8.6 Administration and reporting module</h3>
+<p>Today&#x27;s order count, revenue and active orders; stock editing; slot-load bars; top-selling items.</p>
+<hr>
+<h2 id="sec-9">9. BUSINESS RULES IMPLEMENTED</h2>
+<p>These are the rules that separate this system from a simple CRUD application. Each is covered by</p>
+<p>an automated test.</p>
+<table>
+<thead><tr><th>#</th><th>Rule</th><th>Implementation</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>Slot capacity</strong> — no more orders than the slot can handle</td><td><code>UPDATE time_slot SET booked_count = booked_count + 1 WHERE id = ? AND booked_count &lt; capacity</code>; zero rows updated ⇒ <code>409 SLOT_FULL</code></td></tr>
+<tr><td>2</td><td><strong>Atomic stock</strong> — no overselling</td><td><code>UPDATE menu_item SET stock_count = stock_count - ? WHERE id = ? AND stock_count &gt;= ?</code>; zero rows ⇒ <code>409 OUT_OF_STOCK</code>, transaction rolls back</td></tr>
+<tr><td>3</td><td><strong>Server-side pricing</strong></td><td>The request carries only <code>menuItemId</code> and <code>quantity</code>; totals are computed from database prices and snapshotted onto the order</td></tr>
+<tr><td>4</td><td><strong>Idempotent ordering</strong></td><td>The client sends an <code>Idempotency-Key</code>; a repeated submission returns the original order instead of charging again. Enforced by a unique <code>(user_id, idempotency_key)</code> constraint</td></tr>
+<tr><td>5</td><td><strong>Ownership and role checks</strong></td><td>A student can read or cancel only their own order; <code>/api/staff/<strong></code> and <code>/api/admin/</strong></code> require the STAFF or ADMIN role</td></tr>
+</tbody></table>
+<h3>9.1 Order state machine</h3>
+<pre><code>PLACED ──start──▶ PREPARING ──ready──▶ READY ──collected──▶ COMPLETED
+   │                  │
+   │                  └──────────────▶ (cancellation blocked once READY)
+   └──cancel (before the slot cutoff)──▶ CANCELLED
+                    → stock restored, slot released, wallet refunded</code></pre>
+<p>Any other transition is rejected with <code>409 BAD_TRANSITION</code>. This prevents states such as</p>
+<p><code>COMPLETED → PREPARING</code>, which a client could otherwise attempt directly.</p>
+<hr>
+<h2 id="sec-10">10. API SUMMARY</h2>
+<table>
+<thead><tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>POST</td><td><code>/api/auth/register</code></td><td>Public</td><td>Create a student account</td></tr>
+<tr><td>POST</td><td><code>/api/auth/login</code></td><td>Public</td><td>Obtain a bearer token</td></tr>
+<tr><td>GET</td><td><code>/api/auth/me</code></td><td>Any role</td><td>Current user</td></tr>
+<tr><td>GET</td><td><code>/api/menu</code></td><td>Public</td><td>Menu with optional filters</td></tr>
+<tr><td>GET</td><td><code>/api/categories</code></td><td>Public</td><td>Category list</td></tr>
+<tr><td>GET</td><td><code>/api/slots</code></td><td>Public</td><td>Slots with remaining capacity</td></tr>
+<tr><td>POST</td><td><code>/api/orders</code></td><td>Student</td><td>Place an order</td></tr>
+<tr><td>GET</td><td><code>/api/orders/mine</code></td><td>Student</td><td>Order history</td></tr>
+<tr><td>GET</td><td><code>/api/orders/{id}</code></td><td>Owner / staff</td><td>Single order</td></tr>
+<tr><td>POST</td><td><code>/api/orders/{id}/cancel</code></td><td>Owner / staff</td><td>Cancel and refund</td></tr>
+<tr><td>PATCH</td><td><code>/api/orders/{id}/status</code></td><td>Staff / admin</td><td>Advance status</td></tr>
+<tr><td>GET</td><td><code>/api/staff/queue</code></td><td>Staff / admin</td><td>Kitchen queue</td></tr>
+<tr><td>GET</td><td><code>/api/staff/report/today</code></td><td>Staff / admin</td><td>Daily report</td></tr>
+<tr><td>GET / POST</td><td><code>/api/wallet</code>, <code>/api/wallet/topup</code></td><td>Student</td><td>Balance and top-up</td></tr>
+<tr><td>POST/PUT/PATCH/DELETE</td><td><code>/api/admin/menu…</code></td><td>Staff / admin</td><td>Menu management</td></tr>
+</tbody></table>
+<p>All errors share one JSON shape, which simplifies the front end considerably:</p>
+<pre><code>{ &quot;timestamp&quot;: &quot;2026-12-10T17:18:24Z&quot;, &quot;status&quot;: 409,
+  &quot;code&quot;: &quot;OUT_OF_STOCK&quot;,
+  &quot;message&quot;: &quot;Only 2 x Samosa left, please reduce the quantity&quot;,
+  &quot;path&quot;: &quot;/api/orders&quot; }</code></pre>
+<hr>
+<h2 id="sec-11">11. SECURITY MEASURES</h2>
+<ol>
+<li><strong>Password storage</strong> — PBKDF2-HMAC-SHA256, 120,000 iterations, 16-byte random salt per user.</li>
+</ol>
+<p>Passwords are never stored or logged in plain text.</p>
+<ol>
+<li><strong>Signed tokens</strong> — the token payload is signed with HMAC-SHA256; tampering invalidates it.</li>
+</ol>
+<p>Tokens expire after a configurable period (default 12 hours).</p>
+<ol>
+<li><strong>Role-based authorisation</strong> — enforced on the server, not by hiding buttons in the browser.</li>
+<li><strong>Ownership checks</strong> — <code>GET /api/orders/{id}</code> verifies that the requesting user owns the order.</li>
+<li><strong>Input validation</strong> — Bean Validation on every request body; quantities limited to 1–10 and</li>
+</ol>
+<p>15 distinct items, so a single order cannot exhaust the canteen.</p>
+<ol>
+<li><strong>Structured error handling</strong> — stack traces are logged, never returned to the client.</li>
+</ol>
+<hr>
+<h2 id="sec-12">12. TESTING</h2>
+<p>Nine automated tests run with <code>./mvnw test</code>; all pass.</p>
+<table>
+<thead><tr><th>#</th><th>Test</th><th>Expected behaviour</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>placesOrderAndDebitsWallet</code></td><td>Total computed, wallet debited, stock reduced, pickup code issued</td><td>Pass</td></tr>
+<tr><td>2</td><td><code>rejectsWhenStockIsInsufficient_andLeavesNoOrder</code></td><td><code>OUT_OF_STOCK</code>, no order created, stock and wallet unchanged</td><td>Pass</td></tr>
+<tr><td>3</td><td><code>rejectsWhenSlotIsFull</code></td><td>Third booking into a capacity-2 slot is rejected</td><td>Pass</td></tr>
+<tr><td>4</td><td><code>sameIdempotencyKeyReturnsTheSameOrder</code></td><td>Same order returned, charged only once</td><td>Pass</td></tr>
+<tr><td>5</td><td><code>rejectsOtherStudentsOrder</code></td><td>Cancel of another user&#x27;s order is refused</td><td>Pass</td></tr>
+<tr><td>6</td><td><code>cancelRestoresStockAndRefundsWalletOnce</code></td><td>Stock and money restored; a second cancel is refused</td><td>Pass</td></tr>
+<tr><td>7</td><td><code>illegalStatusJumpIsRejected</code></td><td><code>PLACED → READY</code> refused; legal steps allowed</td><td>Pass</td></tr>
+<tr><td>8</td><td><code>walletChargeHappensAtTheDatabasePrice…</code></td><td>Charged the stored price, ignoring any client value</td><td>Pass</td></tr>
+<tr><td>9</td><td><code>contextLoads</code></td><td>Application context and schema start successfully</td><td>Pass</td></tr>
+</tbody></table>
+<p>Manual end-to-end verification was also performed through the user interface and the REST API:</p>
+<p>order placement, wallet debit, kitchen status progression, cancellation with refund, and</p>
+<p>rejection of over-ordering.</p>
+<hr>
+<h2 id="sec-13">13. SCREENSHOTS</h2>
+<p><strong>Student order history — status badges and pickup codes</strong></p>
+<figure><img src="screens/student-orders.png" alt="Student orders"><figcaption>Student orders</figcaption></figure>
+<p><strong>Administrator dashboard — revenue, stock control, slot load, top items</strong></p>
+<figure><img src="screens/admin-dashboard.png" alt="Admin dashboard"><figcaption>Admin dashboard</figcaption></figure>
+<hr>
+<h2 id="sec-14">14. DEPLOYMENT</h2>
+<p>The application is packaged as a single executable JAR (<code>canteen-preorder-0.0.1-SNAPSHOT.jar</code>)</p>
+<p>and also as a Docker image.</p>
+<ul>
+<li><strong>Local:</strong> <code>./mvnw spring-boot:run</code> → http://localhost:8080</li>
+<li><strong>Online:</strong> the repository contains a <code>Dockerfile</code> and a <code>render.yaml</code> blueprint. Render builds</li>
+</ul>
+<p>the image and runs it on a free web service. The container reads the <code>PORT</code> environment</p>
+<p>variable, so no code change is required between environments.</p>
+<ul>
+<li><strong>CI:</strong> GitHub Actions runs <code>./mvnw verify</code> on every push.</li>
+</ul>
+<hr>
+<h2 id="sec-15">15. RESULTS AND CONCLUSION</h2>
+<p>The system meets all six stated objectives. A student can complete an order in under a minute;</p>
+<p>the kitchen receives it immediately with a pickup code; the administrator sees revenue, stock and</p>
+<p>slot load in one screen.</p>
+<p>The most valuable outcome was not the interface but the enforcement of consistency rules in the</p>
+<p>data layer. During development, a test that decremented stock through a bulk <code>UPDATE</code> revealed</p>
+<p>that the JPA persistence context returns a stale value unless it is refreshed — a real example of</p>
+<p>why inventory logic belongs inside a transaction with explicit database conditions rather than in</p>
+<p>application code.</p>
+<p>The project demonstrates a complete, deployable three-tier Java application, covering</p>
+<p>authentication, authorisation, transactional consistency, REST API design, responsive front-end</p>
+<p>development, automated testing, containerisation and cloud deployment.</p>
+<hr>
+<h2 id="sec-16">16. FUTURE SCOPE</h2>
+<ol>
+<li><strong>PostgreSQL</strong> with a managed host for persistent, concurrent data.</li>
+<li><strong>Real payment gateway</strong> (Razorpay/UPI) using the existing <code>WalletTxn</code> ledger.</li>
+<li><strong>Notifications</strong> — order ready alerts via push or SMS.</li>
+<li><strong>Slot calendar for multiple days</strong> with per-date capacities and canteen holidays.</li>
+<li><strong>Analytics</strong> — weekly demand forecasting so the kitchen can plan quantities.</li>
+<li><strong>Native mobile client</strong> consuming the same REST API.</li>
+<li><strong>QR-code collection</strong> — scan the pickup code at the counter instead of reading it aloud.</li>
+</ol>
+<hr>
+<h2 id="sec-17">17. REFERENCES</h2>
+<ol>
+<li>Spring Boot Reference Documentation — https://docs.spring.io/spring-boot/</li>
+<li>Spring Data JPA Reference — https://docs.spring.io/spring-data/jpa/reference/</li>
+<li>Jakarta Persistence (JPA) 3.1 Specification</li>
+<li>H2 Database Engine Documentation — https://h2database.com/html/main.html</li>
+<li>OWASP Password Storage Cheat Sheet — https://cheatsheetseries.owasp.org/</li>
+<li>RFC 2104 — HMAC: Keyed-Hashing for Message Authentication</li>
+<li>Martin Fowler, *Patterns of Enterprise Application Architecture* — layered architecture</li>
+<li>Render Deployment Documentation — https://render.com/docs</li>
+</ol>
+<hr>
+<p><em>Project source code: https://github.com/sniperspace/campus-canteen-preorder</em></p>
+</body></html>
