@@ -1,0 +1,9 @@
+target/
+data/
+.git/
+.github/
+docs/
+*.mv.db
+*.trace.db
+.idea/
+.vscode/
