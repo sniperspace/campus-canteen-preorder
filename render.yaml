@@ -1,9 +1,15 @@
+# Render Blueprint — deploy this repo as a free Docker web service.
+# Docs: https://render.com/docs/blueprint-spec
 services:
   - type: web
     name: campus-bites
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/menu
+    autoDeploy: true
     envVars:
-      - key: SPRING_PROFILES_ACTIVE
-        value: prod
+      # Free instances have an ephemeral disk: the H2 file database is recreated
+      # with fresh demo data on every restart. Fine for a college demo.
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=75
